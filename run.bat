@@ -1,3 +1,6 @@
+:: CALUPIG, Evan Riley L.
+:: HIMALA, Tyrese Caesar
+
 @echo off
 setlocal
 

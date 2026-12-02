@@ -1,3 +1,6 @@
+// CALUPIG, Evan Riley L.
+// HIMALA, Tyrese Caesar
+
 #include "kernel.h"
 
 void dot_c(size_t n, const double *a, const double *b, double *sdot) {

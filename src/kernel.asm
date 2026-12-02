@@ -1,3 +1,6 @@
+; CALUPIG, Evan Riley L.
+; HIMALA, Tyrese Caesar
+
 section .text
 global dot_asm
 
