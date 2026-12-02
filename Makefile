@@ -4,7 +4,8 @@ CFLAGS_BASE = -Wall -Wextra -std=c11 -O2
 
 # Adaptive OS boilerplate: pick NASM object format, arch flags, and binary name
 ifeq ($(OS),Windows_NT)
-	# Windows (x64)
+	# Windows (x64) + MinGW %zu support
+	CFLAGS_BASE += -D__USE_MINGW_ANSI_STDIO=1
 	NASM_FLAGS = -f win64
 	ARCH =
 	LDFLAGS = -lm
@@ -26,15 +27,19 @@ else
 endif
 
 CFLAGS = $(CFLAGS_BASE) $(ARCH)
-OBJS = obj/main.o obj/kernel_c.o obj/kernel_asm.o
+OBJS = obj/main.o obj/timer.o obj/kernel_c.o obj/kernel_asm.o
 
 $(TARGET): $(OBJS)
 	mkdir -p bin
 	$(CC) $(ARCH) $(OBJS) -o $(TARGET) $(LDFLAGS)
 
-obj/main.o: src/main.c src/kernel.h
+obj/main.o: src/main.c src/kernel.h src/timer.h
 	mkdir -p obj
 	$(CC) $(CFLAGS) -c src/main.c -o obj/main.o
+
+obj/timer.o: src/timer.c src/timer.h
+	mkdir -p obj
+	$(CC) $(CFLAGS) -c src/timer.c -o obj/timer.o
 
 obj/kernel_c.o: src/kernel.c src/kernel.h
 	mkdir -p obj
