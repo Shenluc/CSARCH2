@@ -9,14 +9,14 @@
 
 static double now_ms(void) {
     struct timespec ts;
-    timespec_get(&ts, TIME_UTC);
+    timespec_get(&ts, TIME_UTC); // C11 only
 
     return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
 }
 
 static void fill(size_t n, double *a, double *b) {
     for (size_t i = 0; i < n; i++) {
-        a[i] = (double)rand() / RAND_MAX;
+        a[i] = (double)rand() / RAND_MAX; // Just use RAND_MAX
         b[i] = (double)rand() / RAND_MAX;
     }
 }
@@ -28,7 +28,7 @@ static void run(int exp) {
     double *b = malloc(n * sizeof(double));
 
     if (!a || !b) {
-        printf("n = 2^%d: out of memory\n\n", exp);
+        printf("Elements (2^%d): out of memory\n\n", exp);
 
         free(a);
         free(b);
@@ -36,7 +36,12 @@ static void run(int exp) {
         return;
     }
 
+    double f0 = now_ms();
     fill(n, a, b);
+    double f1 = now_ms();
+    double fill_ms = f1 - f0;
+
+    printf("Done loading randoms (2^%d)\n", exp);
 
     double sdot_c = 0.0;
     double sdot_asm = 0.0;
@@ -60,18 +65,17 @@ static void run(int exp) {
     double avg_c = sum_c / RUNS;
     double avg_asm = sum_asm / RUNS;
 
+    // Margin of error at 0.000001
     double diff = fabs(sdot_asm - sdot_c);
     int ok = diff <= 1e-6 * (fabs(sdot_c) + 1.0);
 
-    printf("n = 2^%d (%llu)\n", exp, (unsigned long long)n);
-    printf("  C   sdot: %.6f\n", sdot_c);
-    printf("  ASM sdot: %.6f\n", sdot_asm);
-    printf("  C   avg : %.4f ms\n", avg_c);
-    printf("  ASM avg : %.4f ms\n", avg_asm);
-    printf(
-        "  Check   : The x86-64 kernel output is %s\n\n",
-        ok ? "correct" : "INCORRECT"
-    );
+    printf("Time to Fill:                %.2f ms\n", fill_ms);
+    printf("Elements Filled:             %zu (2^%d)\n", n, exp);
+    printf("Time to Dot Product (C):     %.4f ms\n", avg_c);
+    printf("Time to Dot Product (ASM):   %.4f ms\n", avg_asm);
+    printf("Dot Product (C):             %.2f\n", sdot_c);
+    printf("Dot Product (ASM):           %.2f\n", sdot_asm);
+    printf("The x86-64 kernel output is: %s\n\n", ok ? "correct" : "incorrect");
 
     free(a);
     free(b);
