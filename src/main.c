@@ -1,3 +1,7 @@
+#ifndef __USE_MINGW_ANSI_STDIO
+#define __USE_MINGW_ANSI_STDIO 1
+#endif
+
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
