@@ -1,5 +1,6 @@
 # CSARCH2
-![Debug Mode](Debug.png)
+![Debug](Debug.png)
+
 
 Debug Mode: 
 C | 2.2972 | 36.6788 | 564.7006
@@ -18,7 +19,7 @@ Using the Formula of (TimeC - TimeAsm / TimeC)*100
 
 So it's a Significant Difference in speed when using Assembly over C
 
-![Release Mode](Release.png)
+![Release](Release.png)
 
 Release: 
 C | 0.6060 | 12.2883 | 248.6696
