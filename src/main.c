@@ -2,11 +2,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <windows.h>
 
 #include "kernel.h"
-#include "timer.h"
 
 #define RUNS 20
+
+static double now_ms(void) {
+    LARGE_INTEGER freq;
+    LARGE_INTEGER count;
+
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&count);
+
+    return (double)count.QuadPart * 1000.0 / freq.QuadPart;
+}
 
 static void fill(size_t n, double *a, double *b) {
     for (size_t i = 0; i < n; i++) {
