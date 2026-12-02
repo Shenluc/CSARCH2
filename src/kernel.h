@@ -1,3 +1,6 @@
+// CALUPIG, Evan Riley L.
+// HIMALA, Tyrese Caesar
+
 #ifndef KERNEL_H
 #define KERNEL_H
 

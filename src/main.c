@@ -1,5 +1,8 @@
+// CALUPIG, Evan Riley L.
+// HIMALA, Tyrese Caesar
+
 #ifndef __USE_MINGW_ANSI_STDIO
-#define __USE_MINGW_ANSI_STDIO 1
+#define __USE_MINGW_ANSI_STDIO 1 // need for %zu
 #endif
 
 #include <math.h>
