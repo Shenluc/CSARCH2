@@ -5,7 +5,7 @@ dot_asm:
     xorpd xmm0, xmm0
     xor rax, rax
     test rdi, rdi
-    jz .done
+    jz end
 
 L1:
     movsd xmm1, [rsi + rax * 8]
@@ -16,6 +16,6 @@ L1:
     dec rdi
     jnz L1
 
-done:
+end:
     movsd [rcx], xmm0
     ret
