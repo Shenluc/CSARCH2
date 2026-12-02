@@ -4,15 +4,9 @@
 #include <time.h>
 
 #include "kernel.h"
+#include "timer.h"
 
 #define RUNS 20
-
-static double now_ms(void) {
-    struct timespec ts;
-    timespec_get(&ts, TIME_UTC); // C11 only
-
-    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
-}
 
 static void fill(size_t n, double *a, double *b) {
     for (size_t i = 0; i < n; i++) {
