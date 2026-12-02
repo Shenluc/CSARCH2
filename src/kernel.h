@@ -3,18 +3,10 @@
 
 #include <stddef.h>
 
-void dot_c(
-    size_t n,
-    const double *a,
-    const double *b,
-    double *sdot
-);
+// For C
+void dot_c(size_t n, const double *a, const double *b, double *sdot);
 
-extern void dot_asm(
-    size_t n,
-    const double *a,
-    const double *b,
-    double *sdot
-);
+// For ASM
+extern void dot_asm(size_t n, const double *a, const double *b, double *sdot);
 
 #endif
