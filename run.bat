@@ -1,13 +1,15 @@
 @echo off
 setlocal
 
+if exist "C:\Program Files (x86)\Embarcadero\Dev-Cpp\TDM-GCC-64\bin\gcc.exe" set "PATH=C:\Program Files (x86)\Embarcadero\Dev-Cpp\TDM-GCC-64\bin;%PATH%"
+
 set CC=gcc
 set NASM=nasm
-set CFLAGS_COMMON=-Wall -Wextra -std=c11 -D__USE_MINGW_ANSI_STDIO=1
+set CFLAGS_COMMON=-m64 -Wall -Wextra -std=c11 -D__USE_MINGW_ANSI_STDIO=1
 set CFLAGS_DEBUG=%CFLAGS_COMMON% -O0 -g
 set CFLAGS_RELEASE=%CFLAGS_COMMON% -O2
 set NASM_FLAGS=-f win64
-set LDFLAGS=-lm
+set LDFLAGS=-m64 -lm
 
 if exist obj rmdir /s /q obj
 if exist bin rmdir /s /q bin
