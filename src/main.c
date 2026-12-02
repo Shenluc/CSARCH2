@@ -1,68 +1,89 @@
-#define __USE_MINGW_ANSI_STDIO 1 //My computer apparently doesn't allow ZU????? I mean comment it out, it if it interferes with yours.
+#include <math.h>
 #include <stdio.h>
-#include <stdlib.h>	
-#include <time.h> //For srand.
+#include <stdlib.h>
+#include <time.h>
 
-double dot_product(size_t elements, double a[], double b[]){
-	double temp=0;
-	for(size_t i=0; i!=elements ;i++){
-		
-	temp+=a[i]*b[i];
-	
-	}
-	return temp;
+#include "kernel.h"
+
+#define RUNS 20
+
+static double now_ms(void) {
+    struct timespec ts;
+    timespec_get(&ts, TIME_UTC);
+
+    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
 }
 
-//Imagine size_t as some huge ass integer
-void fill(size_t elements, double a[], double b[]){
-	//Specs said double precision float for Dot Product AND Vectors.
-	double reduce_max=1600.00; //RAND_MAX shuold be below 30 to make the multiplication not too large. Change it if you want.
-	for(size_t i=0; i!=elements ;i++){
-		
-	a[i]=rand() / reduce_max;
-	b[i]=rand() / reduce_max; 
-	
-	}
+static void fill(size_t n, double *a, double *b) {
+    for (size_t i = 0; i < n; i++) {
+        a[i] = (double)rand() / RAND_MAX;
+        b[i] = (double)rand() / RAND_MAX;
+    }
 }
 
-int main(){
-	srand(time(0)); //Seed random
-	size_t elements=0; //Big huge unsigned integer.
-	char choice;
-	double dot=0;
-	double Dot_time=0;
-	double Fill_time=0;
-	//2^20, 2^24, 2^29 respectfully.
-	//Change to 2<<19, 2<<23, 2<<28 during Video Demo respectively. 
-	elements=2<<28; 
-	double *a=malloc(elements * sizeof(double));
-	double *b=malloc(elements * sizeof(double));
-	
-	time_t start, end; 
-	
-	//Put value in here
-	start=time(NULL);
-	fill(elements, a, b);
-	end=time(NULL);
-	Fill_time=difftime(end,start);
-	
-	//This is to pause the thing to separate the timing.
-	printf("Done Loading randoms, put C to call C and A to call Assembly calling\n");
-	scanf("%c", &choice);
-	
-	if(choice=='C'){
-		start=time(NULL);
-		dot=dot_product(elements, a,b);
-		end=time(NULL);
-		Dot_time=difftime(end,start);
-	}
-	else{
-		//dot_asm=...
-	}
-	
-	printf("\nTime to Fill: %.2lf\n", Fill_time);
-	printf("Elements Filled: %zu\n", elements);
-	printf("\nTime to Dot Product: %.2lf\n", Dot_time);
-	printf("Dot Product: %.2lf", dot);
-	return 0;
+static void run(int exp) {
+    size_t n = (size_t)1 << exp;
+
+    double *a = malloc(n * sizeof(double));
+    double *b = malloc(n * sizeof(double));
+
+    if (!a || !b) {
+        printf("n = 2^%d: out of memory\n\n", exp);
+
+        free(a);
+        free(b);
+
+        return;
+    }
+
+    fill(n, a, b);
+
+    double sdot_c = 0.0;
+    double sdot_asm = 0.0;
+    double sum_c = 0.0;
+    double sum_asm = 0.0;
+
+    for (int i = 0; i < RUNS; i++) {
+        double t0 = now_ms();
+        dot_c(n, a, b, &sdot_c);
+        double t1 = now_ms();
+        sum_c += t1 - t0;
+    }
+
+    for (int i = 0; i < RUNS; i++) {
+        double t0 = now_ms();
+        dot_asm(n, a, b, &sdot_asm);
+        double t1 = now_ms();
+        sum_asm += t1 - t0;
+    }
+
+    double avg_c = sum_c / RUNS;
+    double avg_asm = sum_asm / RUNS;
+
+    double diff = fabs(sdot_asm - sdot_c);
+    int ok = diff <= 1e-6 * (fabs(sdot_c) + 1.0);
+
+    printf("n = 2^%d (%llu)\n", exp, (unsigned long long)n);
+    printf("  C   sdot: %.6f\n", sdot_c);
+    printf("  ASM sdot: %.6f\n", sdot_asm);
+    printf("  C   avg : %.4f ms\n", avg_c);
+    printf("  ASM avg : %.4f ms\n", avg_asm);
+    printf(
+        "  Check   : The x86-64 kernel output is %s\n\n",
+        ok ? "correct" : "INCORRECT"
+    );
+
+    free(a);
+    free(b);
+}
+
+int main(void) {
+    srand((unsigned)time(NULL));
+    const int exps[] = {20, 24, 28};
+
+    for (int i = 0; i < 3; i++) {
+        run(exps[i]);
+    }
+
+    return 0;
 }
