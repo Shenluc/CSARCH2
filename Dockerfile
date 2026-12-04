@@ -1,7 +1,10 @@
-FROM --platform=linux/amd64 debian:bookworm-slim
+FROM debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV WINEDEBUG=-all
+ENV WINEARCH=win64
+ENV WINESERVER=/usr/lib/wine/wineserver64
+ENV PATH="/usr/lib/wine:${PATH}"
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -75,7 +78,4 @@ RUN mkdir -p obj/debug obj/release bin/debug bin/release \
 
 RUN wine64 cmd /c exit 0
 
-CMD echo "=== Running Debug ===" \
-    && wine64 bin/debug/dot.exe \
-    && echo "=== Running Release ===" \
-    && wine64 bin/release/dot.exe
+CMD ["sh", "-c", "for m in debug release; do echo [$m]; wine64 bin/$m/dot.exe || exit 1; done"]

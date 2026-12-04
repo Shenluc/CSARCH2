@@ -1,6 +1,3 @@
-// CALUPIG, Evan Riley L.
-// HIMALA, Tyrese Caesar
-
 #ifndef __USE_MINGW_ANSI_STDIO
 #define __USE_MINGW_ANSI_STDIO 1 // need for %zu
 #endif
@@ -25,12 +22,12 @@ static double now_ms(void) {
     return (double)count.QuadPart * 1000.0 / freq.QuadPart;
 }
 
-static void fill(size_t n, double *a, double *b) {
-    for (size_t i = 0; i < n; i++) {
-        a[i] = (double)rand() / RAND_MAX; // Just use RAND_MAX
-        b[i] = (double)rand() / RAND_MAX;
-    }
-}
+// static void fill(size_t n, double *a, double *b) {
+//     for (size_t i = 0; i < n; i++) {
+//         a[i] = (double)rand() / RAND_MAX; // Just use RAND_MAX
+//         b[i] = (double)rand() / RAND_MAX;
+//     }
+// }
 
 static void run(int exp) {
     size_t n = (size_t)1 << exp;
@@ -47,10 +44,23 @@ static void run(int exp) {
         return;
     }
 
-    double f0 = now_ms();
-    fill(n, a, b);
-    double f1 = now_ms();
-    double fill_ms = f1 - f0;
+    // double f0 = now_ms();
+    // fill(n, a, b);
+    // double f1 = now_ms();
+    // double fill_ms = f1 - f0;
+
+    n = 5;
+    a[0] = 1.5;
+    a[1] = 5.2;
+    a[2] = 4.5;
+    a[3] = 2.4;
+    a[4] = 8.5;
+
+    b[0] = 2.1;
+    b[1] = 6.5;
+    b[2] = 8.3;
+    b[3] = 6.5;
+    b[4] = 3.5;
 
     printf("Done loading randoms (2^%d)\n", exp);
 
@@ -86,7 +96,9 @@ static void run(int exp) {
     printf("Time to Dot Product (ASM):   %.4f ms\n", avg_asm);
     printf("Dot Product (C):             %.2f\n", sdot_c);
     printf("Dot Product (ASM):           %.2f\n", sdot_asm);
-    printf("The x86-64 kernel output is: %s\n\n", ok ? "correct" : "incorrect");
+    printf("The x86-64 kernel output is: %s\n", ok ? "correct" : "incorrect");
+    printf("The value of sdot is %.2f\n:", sdot_c);
+    printf("The value of sdot is %.2f\n\n:", sdot_asm);
 
     free(a);
     free(b);
