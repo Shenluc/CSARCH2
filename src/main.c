@@ -90,15 +90,15 @@ static void run(int exp) {
     double diff = fabs(sdot_asm - sdot_c);
     int ok = diff <= 1e-6 * (fabs(sdot_c) + 1.0);
 
-    printf("Time to Fill:                %.2f ms\n", fill_ms);
+    // printf("Time to Fill:                %.2f ms\n", fill_ms);
     printf("Elements Filled:             %zu (2^%d)\n", n, exp);
     printf("Time to Dot Product (C):     %.4f ms\n", avg_c);
     printf("Time to Dot Product (ASM):   %.4f ms\n", avg_asm);
     printf("Dot Product (C):             %.2f\n", sdot_c);
     printf("Dot Product (ASM):           %.2f\n", sdot_asm);
     printf("The x86-64 kernel output is: %s\n", ok ? "correct" : "incorrect");
-    printf("The value of sdot is %.2f\n:", sdot_c);
-    printf("The value of sdot is %.2f\n\n:", sdot_asm);
+    printf("The value of sdot_c is %.2f\n:", sdot_c);
+    printf("The value of sdot_asm is %.2f\n\n:", sdot_asm);
 
     free(a);
     free(b);
