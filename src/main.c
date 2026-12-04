@@ -22,6 +22,7 @@ static double now_ms(void) {
     return (double)count.QuadPart * 1000.0 / freq.QuadPart;
 }
 
+// Not used for demo.
 // static void fill(size_t n, double *a, double *b) {
 //     for (size_t i = 0; i < n; i++) {
 //         a[i] = (double)rand() / RAND_MAX; // Just use RAND_MAX
@@ -44,12 +45,13 @@ static void run(int exp) {
         return;
     }
 
+    // Fill not used. Manually input test cases.
     // double f0 = now_ms();
     // fill(n, a, b);
     // double f1 = now_ms();
     // double fill_ms = f1 - f0;
-
     n = 5;
+
     a[0] = 1.5;
     a[1] = 5.2;
     a[2] = 4.5;
@@ -78,7 +80,7 @@ static void run(int exp) {
 
     for (int i = 0; i < RUNS; i++) {
         double t0 = now_ms();
-        dot_asm(n, a, b, &sdot_asm);
+        sdot_asm = dot_asm(n, a, b);
         double t1 = now_ms();
         sum_asm += t1 - t0;
     }
@@ -90,15 +92,15 @@ static void run(int exp) {
     double diff = fabs(sdot_asm - sdot_c);
     int ok = diff <= 1e-6 * (fabs(sdot_c) + 1.0);
 
-    // printf("Time to Fill:                %.2f ms\n", fill_ms);
+    // printf("Time to Fill:                %.2f ms\n", fill_ms);  // Not used for demo.
     printf("Elements Filled:             %zu (2^%d)\n", n, exp);
     printf("Time to Dot Product (C):     %.4f ms\n", avg_c);
     printf("Time to Dot Product (ASM):   %.4f ms\n", avg_asm);
     printf("Dot Product (C):             %.2f\n", sdot_c);
     printf("Dot Product (ASM):           %.2f\n", sdot_asm);
     printf("The x86-64 kernel output is: %s\n", ok ? "correct" : "incorrect");
-    printf("The value of sdot_c is %.2f\n:", sdot_c);
-    printf("The value of sdot_asm is %.2f\n\n:", sdot_asm);
+    printf("The value of sdot_c is:      %.2f\n", sdot_c);  // Print the actual value of the sdots.
+    printf("The value of sdot_asm is:    %.2f\n\n", sdot_asm);
 
     free(a);
     free(b);

@@ -20,5 +20,5 @@ L1:
     jnz L1
 
 end:
-    movsd [r9], xmm0
+    ; movsd [r9], xmm0  ; Removed this line as value is already in xmm0.
     ret

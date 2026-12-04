@@ -10,6 +10,7 @@
 void dot_c(size_t n, const double *a, const double *b, double *sdot);
 
 // For ASM
-extern void dot_asm(size_t n, const double *a, const double *b, double *sdot);
+// Adjusted return to double.
+extern double dot_asm(size_t n, const double *a, const double *b);
 
 #endif
